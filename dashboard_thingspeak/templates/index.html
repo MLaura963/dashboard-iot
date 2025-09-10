@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Dashboard IoT - ThingSpeak</title>
+
+    <!-- Fonte -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --cor1: #5C0B12;  /* vinho */
+            --cor2: #F6FFF6;  /* fundo claro */
+            --cor3: #A7D9DB;  /* azul claro */
+            --cor4: #467B9E;  /* azul médio */
+            --cor5: #1D3557;  /* azul escuro */
+        }
+
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Montserrat', sans-serif;
+            margin: 18px;
+            background: var(--cor2);
+            color: var(--cor5);
+        }
+
+        header {
+            background: var(--cor5);
+            color: #fff;
+            padding: 18px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 6px 18px rgba(29,53,87,0.15);
+            margin-bottom: 24px;
+        }
+        header h1 { margin: 0; font-size: 26px; font-weight: 800; }
+
+        .metrics {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .metric {
+            flex: 1;
+            padding: 20px;
+            border-radius: 10px;
+            background: var(--cor3);
+            text-align: center;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.06);
+        }
+        .metric.temp {
+            background: var(--cor1);
+            color: #fff;
+            border: 2px solid rgba(0,0,0,0.12);
+            font-weight: 700;
+        }
+        .metric strong { display:block; font-size: 32px; margin-top: 8px; }
+
+        .content { padding-bottom: 40px; }
+
+        /* Card dos gráficos */
+        .plot-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 26px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.06);
+            position: relative;
+            overflow: visible; /* importante para z-index funcionar */
+        }
+        .plot-card h2 { margin: 0 0 12px; color: var(--cor5); font-weight: 600; }
+
+        /* Wrapper que envolve o HTML gerado pelo Plotly */
+        .plot-wrapper {
+            position: relative; /* garante que o .js-plotly-plot herde posicionamento */
+        }
+
+        /* Override para elementos internos do Plotly (somente para controlar empilhamento) */
+        .plot-wrapper .js-plotly-plot { position: relative !important; }
+
+        /* Forçar temperatura em camada superior */
+        .temp-plot .js-plotly-plot { z-index: 50 !important; }
+        /* Umidade abaixo (caso ocorra sobreposição) */
+        .hum-plot .js-plotly-plot { z-index: 10 !important; }
+
+        /* Responsividade simples */
+        @media (max-width: 900px) {
+            .metrics { flex-direction: column; }
+            .metric strong { font-size: 26px; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🌡️ Dashboard - Umidade e Temperatura</h1>
+    </header>
+
+    <section class="metrics">
+        <div class="metric temp">🌞 Temperatura Atual: <strong>{{ last_temp }} °C</strong></div>
+        <div class="metric">💧 Umidade Atual: <strong>{{ last_umidade }} %</strong></div>
+    </section>
+
+    <main class="content">
+        <div class="plot-card">
+            <h2>Temperatura</h2>
+            <div class="plot-wrapper temp-plot">
+                {{ temp_plot | safe }}
+            </div>
+        </div>
+
+        <div class="plot-card">
+            <h2>Umidade</h2>
+            <div class="plot-wrapper hum-plot">
+                {{ umidade_plot | safe }}
+            </div>
+        </div>
+    </main>
+</body>
+</html>
